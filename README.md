@@ -1,1 +1,96 @@
-# mlops_abd
+# Курсовой проект ML/DLOps · Inside Airbnb
+
+Чтение данных из S3, обучение и сохранение sklearn Pipeline, затем два Docker-контейнера (обучение и API), объединённых Docker Compose и общим volume.
+
+## Задача
+
+work in progress
+
+## Данные
+
+Источник - объявления [Inside Airbnb](https://insideairbnb.com/get-the-data/). Подготовленная выгрузка лежит в S3-совместимом хранилище Yandex Object Storage:
+
+| Параметр | Значение |
+|---|---|
+| endpoint | `https://storage.yandexcloud.net` |
+| bucket | `mlops26-course-bucket` |
+| key | `prepared/train.csv` |
+| URI | `s3://mlops26-course-bucket/prepared/train.csv` |
+
+Ключи доступа выдаёт преподаватель курса. Код читает данные напрямую из S3 через boto3, скачивать файл вручную не нужно. Локальная копия `data/train.csv` необязательна: она используется только как запасной вариант, если S3 недоступен. Данные в Git не хранятся.
+
+## Структура
+
+```
+.
+├── 01_read_data.ipynb     # чтение CSV из S3 с запасным локальным файлом
+├── data/                  # локальная копия CSV (не в Git, необязательна)
+├── .env.example           # шаблон переменных окружения
+├── requirements.txt       # зависимости для обучения и инференса
+├── requirements-dev.txt   # + Jupyter для работы с ноутбуками
+├── .gitignore
+├── .dockerignore
+├── LICENSE
+└── README.md
+```
+
+Структура дополняется по мере выполнения частей: ноутбуки обучения и Pipeline, скрипт обучения, API, Dockerfile и `compose.yaml`.
+
+## Окружение
+
+Python 3.12. Ноутбуки запускаются в Jupyter Notebook из корня репозитория.
+
+```bash
+conda create -n mlops26 python=3.12 -y
+conda activate mlops26
+pip install -r requirements-dev.txt
+```
+
+Вариант с venv:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+```
+
+## Настройка S3
+
+Параметры доступа передаются через переменные окружения. Ключи не хранятся ни в коде, ни в Git, ни в Docker-образах.
+
+| Переменная | Назначение | Значение по умолчанию |
+|---|---|---|
+| `AWS_ACCESS_KEY_ID` | идентификатор ключа | - (обязательна) |
+| `AWS_SECRET_ACCESS_KEY` | секретный ключ | - (обязательна) |
+| `AWS_DEFAULT_REGION` | регион | `ru-central1` |
+| `S3_ENDPOINT_URL` | адрес S3-совместимого хранилища | `https://storage.yandexcloud.net` |
+| `S3_BUCKET` | бакет с данными | `mlops26-course-bucket` |
+| `S3_KEY` | ключ объекта | `prepared/train.csv` |
+
+Проще всего создать файл `.env` из шаблона и вписать ключи:
+
+```bash
+cp .env.example .env
+```
+
+Ноутбуки подхватывают `.env` через `python-dotenv`. Переменные, заданные в окружении явно (`export AWS_ACCESS_KEY_ID=...`), имеют приоритет над `.env`.
+
+## Запуск
+
+### Ноутбуки
+
+```bash
+jupyter notebook
+```
+
+Откройте `01_read_data.ipynb` и выполните ячейки сверху вниз.
+
+### Docker
+
+work in progress
+
+## Порядок разработки
+
+Каждая часть разрабатывается в отдельной ветке от актуального `main` и вливается через Pull Request:
+
+`feature/repo-setup` -> `feature/training` -> `feature/pipeline` -> `feature/docker-batch` -> `feature/docker-api`
