@@ -4,11 +4,17 @@
 
 ## Задача
 
-work in progress
+Задачи регрессии - предсказание цены размещения за ночь (`price`, фунтов стерлингов) в Лондоне в объявлении Airbnb на основе его характеристик.
+
+- **Признаки:** координаты (`latitude`, `longitude`), `accommodates`, `bathrooms`, `bedrooms`, `beds`, `minimum_nights`, район `neighbourhood_cleansed`, `property_type`, `room_type`.
+- **Не используются:** `listing_id` (идентификатор) и `snapshot_date` (дата выгрузки).
+- **Цель при обучении:** `log1p(price)`, прогноз переводится обратно в фунты.
+- **Метрики:** основная MAE, дополнительно MedAE, RMSE, R^2. Baseline - медиана цены train.
+- **Разбиение:** train / validation / test = 60 / 20 / 20, с группировкой по `listing_id`.
 
 ## Данные
 
-Источник - объявления [Inside Airbnb](https://insideairbnb.com/get-the-data/). Подготовленная выгрузка лежит в S3-совместимом хранилище Yandex Object Storage:
+Источник - объявления [Inside Airbnb](https://insideairbnb.com/get-the-data/) по Лондону. Подготовленная выгрузка лежит в S3-совместимом хранилище Yandex Object Storage:
 
 | Параметр | Значение |
 |---|---|
@@ -23,11 +29,14 @@ work in progress
 
 ```
 .
-├── 01_read_data.ipynb     # чтение CSV из S3 с запасным локальным файлом
-├── data/                  # локальная копия CSV (не в Git, необязательна)
-├── .env.example           # шаблон переменных окружения
-├── requirements.txt       # зависимости для обучения и инференса
-├── requirements-dev.txt   # + Jupyter для работы с ноутбуками
+├── 01_read_data.ipynb   # чтение CSV из S3 с запасным локальным файлом
+├── 02_training.ipynb    # проверка данных, преобразования, обучение, метрики
+├── src/
+│   └── s3_utils.py      # чтение из S3 по bucket/key или S3:// URI
+├── data/                # локальная копия CSV (не в Git, необязательна)
+├── .env.example         # шаблон переменных окружения
+├── requirements.txt     # зависимости для обучения и инференса
+├── requirements-dev.txt # + Jupyter для работы с ноутбуками
 ├── .gitignore
 ├── .dockerignore
 ├── LICENSE
