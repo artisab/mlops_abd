@@ -1,4 +1,4 @@
-# Курсовой проект ML/DLOps · Inside Airbnb
+# Проект ML/DLOps · Inside Airbnb
 
 Чтение данных из S3, обучение и сохранение sklearn Pipeline, затем два Docker-контейнера (обучение и API), объединённых Docker Compose и общим volume.
 
@@ -33,7 +33,12 @@
 ├── 02_training.ipynb    # проверка данных, преобразования, обучение, метрики
 ├── 03_pipeline.ipynb    # единый sklearn-пайплайн, сохранение и загрузка model.pkl
 ├── src/
-│   └── s3_utils.py      # чтение из S3 по bucket/key или S3:// URI
+│   ├── __init__.py
+│   ├── s3_utils.py      # чтение из S3 по bucket/key или S3:// URI
+│   └── train.py         # batch-обучение (S3 -> Pipeline -> model.pkl)
+├── docker/
+    └── train.Dockerfile # образ для обучения
+├── compose.yaml         # сервис train и volume model_data
 ├── data/                # локальная копия CSV (не в Git, необязательна)
 ├── models/              # model.pkl создаётся при запуске (не в Git)
 ├── .env.example         # шаблон переменных окружения
@@ -45,7 +50,7 @@
 └── README.md
 ```
 
-Структура дополняется по мере выполнения частей: скрипт обучения, API, Dockerfile и `compose.yaml`.
+Структура дополняется в части 5: API, Dockerfile.
 
 ## Окружение
 
@@ -77,7 +82,7 @@ pip install -r requirements-dev.txt
 | `S3_ENDPOINT_URL` | адрес S3-совместимого хранилища | `https://storage.yandexcloud.net` |
 | `S3_BUCKET` | бакет с данными | `mlops26-course-bucket` |
 | `S3_KEY` | ключ объекта | `prepared/train.csv` |
-| `MODEL_PATH` | путь для сохранения и загрузки пайплайна | `models/model.pkl` |
+| `MODEL_PATH` | путь для сохранения и загрузки пайплайна в Docker | `models/model.pkl` |
 
 Проще всего создать файл `.env` из шаблона и вписать ключи:
 
@@ -102,7 +107,22 @@ jupyter notebook
 
 ### Docker
 
-work in progress
+Нужны Docker Desktop и файл `.env` с ключами S3 (см. "Настройка S3").
+
+- Обучение в контейнере - чтение из S3, обучение пайплайна, оценка, сохранение `model.pkl` и `metrics.json` в volume `model_data`:
+
+```bash
+docker compose up --build train
+```
+
+Контейнер завершается с кодом 0. Проверить результат можно следующим образом:
+
+```bash
+docker compose run --rm train ls -l /models
+docker compose run --rm train cat /models/metrics.json
+```
+
+Без Docker то же обучение запускается из корня репозитория: `python -m src.train`.
 
 ## Порядок разработки
 
