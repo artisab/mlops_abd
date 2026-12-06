@@ -29,28 +29,30 @@
 
 ```
 .
-├── 01_read_data.ipynb   # чтение CSV из S3 с запасным локальным файлом
-├── 02_training.ipynb    # проверка данных, преобразования, обучение, метрики
-├── 03_pipeline.ipynb    # единый sklearn-пайплайн, сохранение и загрузка model.pkl
+├── 01_read_data.ipynb     # чтение CSV из S3 с запасным локальным файлом
+├── 02_training.ipynb      # проверка данных, преобразования, обучение, метрики
+├── 03_pipeline.ipynb      # единый sklearn-пайплайн, сохранение и загрузка model.pkl
 ├── src/
 │   ├── __init__.py
-│   ├── s3_utils.py      # чтение из S3 по bucket/key или S3:// URI
-│   └── train.py         # batch-обучение (S3 -> Pipeline -> model.pkl)
+│   ├── s3_utils.py        # чтение из S3 по bucket/key или S3:// URI
+│   ├── train.py           # batch-обучение (S3 -> Pipeline -> model.pkl)
+│   └── api.py             # FastAPI
 ├── docker/
-    └── train.Dockerfile # образ для обучения
-├── compose.yaml         # сервис train и volume model_data
-├── data/                # локальная копия CSV (не в Git, необязательна)
-├── models/              # model.pkl создаётся при запуске (не в Git)
-├── .env.example         # шаблон переменных окружения
-├── requirements.txt     # зависимости для обучения и инференса
-├── requirements-dev.txt # + Jupyter для работы с ноутбуками
+│   ├── train.Dockerfile   # образ для обучения
+│   └── api.Dockerfile     # образ для API
+├── examples/              # примеры запросов к API
+├── compose.yaml           # сервис train и volume model_data
+├── data/                  # локальная копия CSV (не в Git, необязательна)
+├── models/                # model.pkl создаётся при запуске (не в Git)
+├── .env.example           # шаблон переменных окружения
+├── requirements.txt       # зависимости для обучения и инференса
+├── requirements-api.txt   # + FastAPI, Uvicorn
+├── requirements-dev.txt   # + Jupyter для работы с ноутбуками
 ├── .gitignore
 ├── .dockerignore
 ├── LICENSE
 └── README.md
 ```
-
-Структура дополняется в части 5: API, Dockerfile.
 
 ## Окружение
 
@@ -109,20 +111,53 @@ jupyter notebook
 
 Нужны Docker Desktop и файл `.env` с ключами S3 (см. "Настройка S3").
 
-- Обучение в контейнере - чтение из S3, обучение пайплайна, оценка, сохранение `model.pkl` и `metrics.json` в volume `model_data`:
-
 ```bash
-docker compose up --build train
+docker compose up --build
 ```
 
-Контейнер завершается с кодом 0. Проверить результат можно следующим образом:
+Сначала сервис `train` читает данные из S3, обучает Pipeline и сохраняет `model.pkl` с `metrics.json` в volume `model_data`, после чего завершается с кодом 0. Затем `api` подключает тот же volume только на чтение и загружает готовую модель без обучения. Ключи S3 есть только у `train`.
+
+Запуск в фоне с ожиданием готовности API:
 
 ```bash
-docker compose run --rm train ls -l /models
-docker compose run --rm train cat /models/metrics.json
+docker compose up -d --build --wait
+docker compose ps -a
+docker compose logs train
 ```
 
-Без Docker то же обучение запускается из корня репозитория: `python -m src.train`.
+Документация API: http://localhost:8000/docs
+
+### Пример запроса
+
+```bash
+curl http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  --data-binary @examples/request.json
+```
+
+PowerShell на Windows:
+
+```powershell
+curl.exe http://localhost:8000/predict -H "Content-Type: application/json" --data-binary "@examples/request.json"
+```
+
+Ответ:
+
+```json
+{"price":361.31,"currency":"GBP","model_trained_at":"2026-12-06T20:22:37+00:00"}
+```
+
+Пакетный прогноз (до 100 объектов): `POST /predict-batch` с телом из `examples/batch.json`. Пропуски в `bathrooms`, `bedrooms`, `beds`, `minimum_nights` можно передавать как `null`.
+
+### Остановка и повторное обучение
+
+```bash
+docker compose down
+docker compose up -d --build --wait
+docker compose down --volumes
+```
+
+Без Docker: `python -m src.train`, затем `uvicorn src.api:app --port 8000`.
 
 ## Порядок разработки
 

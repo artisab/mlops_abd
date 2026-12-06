@@ -1,0 +1,4 @@
+{"rows": [
+  {"latitude": 51.5141, "longitude": -0.1768, "accommodates": 4, "bathrooms": 1.0, "bedrooms": 2.0, "beds": 2.0, "minimum_nights": 2.0, "neighbourhood_cleansed": "Westminster", "property_type": "Entire rental unit", "room_type": "Entire home/apt"},
+  {"latitude": 51.3779, "longitude": -0.0868, "accommodates": 2, "bathrooms": 1.0, "bedrooms": 1.0, "beds": null, "minimum_nights": 1.0, "neighbourhood_cleansed": "Croydon", "property_type": "Private room in home", "room_type": "Private room"}
+]}
