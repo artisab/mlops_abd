@@ -31,9 +31,11 @@
 .
 ├── 01_read_data.ipynb   # чтение CSV из S3 с запасным локальным файлом
 ├── 02_training.ipynb    # проверка данных, преобразования, обучение, метрики
+├── 03_pipeline.ipynb    # единый sklearn-пайплайн, сохранение и загрузка model.pkl
 ├── src/
 │   └── s3_utils.py      # чтение из S3 по bucket/key или S3:// URI
 ├── data/                # локальная копия CSV (не в Git, необязательна)
+├── models/              # model.pkl создаётся при запуске (не в Git)
 ├── .env.example         # шаблон переменных окружения
 ├── requirements.txt     # зависимости для обучения и инференса
 ├── requirements-dev.txt # + Jupyter для работы с ноутбуками
@@ -43,7 +45,7 @@
 └── README.md
 ```
 
-Структура дополняется по мере выполнения частей: ноутбуки обучения и Pipeline, скрипт обучения, API, Dockerfile и `compose.yaml`.
+Структура дополняется по мере выполнения частей: скрипт обучения, API, Dockerfile и `compose.yaml`.
 
 ## Окружение
 
@@ -75,6 +77,7 @@ pip install -r requirements-dev.txt
 | `S3_ENDPOINT_URL` | адрес S3-совместимого хранилища | `https://storage.yandexcloud.net` |
 | `S3_BUCKET` | бакет с данными | `mlops26-course-bucket` |
 | `S3_KEY` | ключ объекта | `prepared/train.csv` |
+| `MODEL_PATH` | путь для сохранения и загрузки пайплайна | `models/model.pkl` |
 
 Проще всего создать файл `.env` из шаблона и вписать ключи:
 
@@ -92,7 +95,10 @@ cp .env.example .env
 jupyter notebook
 ```
 
-Откройте `01_read_data.ipynb` и выполните ячейки сверху вниз.
+Нужно открыть и выполнить ячейки сверху вниз в ноутбуках:
+- `01_read_data.ipynb`
+- `02_training.ipynb`
+- `03_pipeline.ipynb`
 
 ### Docker
 
