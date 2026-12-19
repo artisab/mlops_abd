@@ -24,6 +24,7 @@ artifacts*/
 .mypy_cache/
 mlruns/
 mlartifacts/
+mlflow.db
 
 .vscode/
 .idea/
