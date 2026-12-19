@@ -32,6 +32,7 @@
 ├── 01_read_data.ipynb     # чтение CSV из S3 с запасным локальным файлом
 ├── 02_training.ipynb      # проверка данных, преобразования, обучение, метрики
 ├── 03_pipeline.ipynb      # единый sklearn-пайплайн, сохранение и загрузка model.pkl
+├── 04_mlflow.ipynb        # эксперименты с MLflow (параметры, метрики, пайплайн, сравнение запусков)
 ├── src/
 │   ├── __init__.py
 │   ├── s3_utils.py        # чтение из S3 по bucket/key или S3:// URI
@@ -106,6 +107,11 @@ jupyter notebook
 - `01_read_data.ipynb`
 - `02_training.ipynb`
 - `03_pipeline.ipynb`
+- `04_mlflow.ipynb`
+
+### MLflow
+
+Эксперименты записываются локально, без отдельного сервера. Метаданные в `mlflow.db`, артефакты в `mlruns/`. Оба пути в `.gitignore`. Ноутбук `04_mlflow.ipynb` выполняет несколько запусков с разными гиперпараметрами леса и сравнивает их через `mlflow.search_runs()`.
 
 ### Docker
 
