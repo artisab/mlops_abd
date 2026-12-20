@@ -1,4 +1,5 @@
-# Проект ML/DLOps · Inside Airbnb
+# Проект ML/DLOps - Inside Airbnb
+![tests](https://github.com/artisab/mlops_abd/actions/workflows/tests.yaml/badge.svg)
 
 Чтение данных из S3, обучение и сохранение sklearn Pipeline, затем два Docker-контейнера (обучение и API), объединённых Docker Compose и общим volume.
 
@@ -39,6 +40,8 @@
 │   ├── train.py            # batch-обучение (S3 -> Pipeline -> model.pkl)
 │   └── api.py              # FastAPI
 ├── tests/                  # pytest
+├── .github/workflows/
+│   └── tests.yaml          # CI
 ├── docker/
 │   ├── train.Dockerfile    # образ для обучения
 │   └── api.Dockerfile      # образ для API
@@ -131,6 +134,10 @@ pytest
 | `tests/test_pipeline.py` | Число и правильность предсказаний, пропуски и незнакомые категории, обучение преобразований только на train |
 | `tests/test_persistence.py` | Сохранение и загрузку Pipeline с совпадением прогнозов |
 | `tests/test_api.py` | `POST /predict` и `/predict-batch`, ответы 422 на некорректный вход, отказ запускаться без модели |
+
+### CI
+
+GitHub Actions (`.github/workflows/tests.yaml`) запускает `pytest` на каждый push и pull request. CI не требует Docker, S3-секретов, MLflow-сервера или полного обучения модели. Результаты запусков доступны во вкладке Actions.
 
 ### Docker
 
