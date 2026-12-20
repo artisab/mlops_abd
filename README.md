@@ -38,6 +38,8 @@
 │   ├── __init__.py
 │   ├── s3_utils.py         # чтение из S3 по bucket/key или S3:// URI
 │   ├── train.py            # batch-обучение (S3 -> Pipeline -> model.pkl)
+│   ├── make_predictions.py # CSV-файл с прогнозами для Streamlit
+│   ├── analysis.py         # статистики и распределения для app.py
 │   └── api.py              # FastAPI
 ├── tests/                  # pytest
 ├── .github/workflows/
@@ -46,13 +48,16 @@
 │   ├── train.Dockerfile    # образ для обучения
 │   └── api.Dockerfile      # образ для API
 ├── examples/               # примеры запросов к API
+├── sample_predictions/     # base.csv, new.csv для app.py
+├── app.py                  # Streamlit-приложение для анализа прогнозов
 ├── compose.yaml            # сервис train и volume model_data
 ├── data/                   # локальная копия CSV (не в Git, необязательна)
 ├── models/                 # model.pkl создаётся при запуске (не в Git)
 ├── .env.example            # шаблон переменных окружения
 ├── requirements.txt        # зависимости для обучения и инференса
 ├── requirements-api.txt    # + FastAPI, Uvicorn
-├── requirements-test.txt   # + pytest, httpx
+├── requirements-app.txt    # + Streamlit
+├── requirements-test.txt   # + APT, Streamlit, pytest, httpx
 ├── requirements-dev.txt    # + Jupyter, MLflow
 ├── pytest.ini              # настройки pytest
 ├── .gitignore
@@ -138,6 +143,26 @@ pytest
 ### CI
 
 GitHub Actions (`.github/workflows/tests.yaml`) запускает `pytest` на каждый push и pull request. CI не требует Docker, S3-секретов, MLflow-сервера или полного обучения модели. Результаты запусков доступны во вкладке Actions.
+
+### Streamlit
+
+Локальное приложение для анализа реузльтатов инференса по CSV
+
+```bash
+pip install -r requirements-app.txt
+streamlit run app.py
+```
+
+Примеры можно найти в `sample_predictions/`, S3 и API приложение не требует:
+- `base.csv` - базовая выборка (test-часть `prepared/train.csv`)
+- `new.csv` - новая выборка (записи `prepared/listings.csv`, которых нет в `train.csv`)
+
+Для их пересоздания нужны ключи S3 и `models/model.pkl`:
+```bash
+python -m src.make_predictions
+```
+
+Свои файлы можно загрузить в боковой панели приложения - нужна числовая колонка с прогнозом (по умолчанию стоит `predicted_price`), колонка `price` с истинной ценой не требуется.
 
 ### Docker
 
