@@ -29,26 +29,29 @@
 
 ```
 .
-├── 01_read_data.ipynb     # чтение CSV из S3 с запасным локальным файлом
-├── 02_training.ipynb      # проверка данных, преобразования, обучение, метрики
-├── 03_pipeline.ipynb      # единый sklearn-пайплайн, сохранение и загрузка model.pkl
-├── 04_mlflow.ipynb        # эксперименты с MLflow (параметры, метрики, пайплайн, сравнение запусков)
+├── 01_read_data.ipynb      # чтение CSV из S3 с запасным локальным файлом
+├── 02_training.ipynb       # проверка данных, преобразования, обучение, метрики
+├── 03_pipeline.ipynb       # единый sklearn-пайплайн, сохранение и загрузка model.pkl
+├── 04_mlflow.ipynb         # эксперименты с MLflow (параметры, метрики, пайплайн, сравнение запусков)
 ├── src/
 │   ├── __init__.py
-│   ├── s3_utils.py        # чтение из S3 по bucket/key или S3:// URI
-│   ├── train.py           # batch-обучение (S3 -> Pipeline -> model.pkl)
-│   └── api.py             # FastAPI
+│   ├── s3_utils.py         # чтение из S3 по bucket/key или S3:// URI
+│   ├── train.py            # batch-обучение (S3 -> Pipeline -> model.pkl)
+│   └── api.py              # FastAPI
+├── tests/                  # pytest
 ├── docker/
-│   ├── train.Dockerfile   # образ для обучения
-│   └── api.Dockerfile     # образ для API
-├── examples/              # примеры запросов к API
-├── compose.yaml           # сервис train и volume model_data
-├── data/                  # локальная копия CSV (не в Git, необязательна)
-├── models/                # model.pkl создаётся при запуске (не в Git)
-├── .env.example           # шаблон переменных окружения
-├── requirements.txt       # зависимости для обучения и инференса
-├── requirements-api.txt   # + FastAPI, Uvicorn
-├── requirements-dev.txt   # + Jupyter для работы с ноутбуками
+│   ├── train.Dockerfile    # образ для обучения
+│   └── api.Dockerfile      # образ для API
+├── examples/               # примеры запросов к API
+├── compose.yaml            # сервис train и volume model_data
+├── data/                   # локальная копия CSV (не в Git, необязательна)
+├── models/                 # model.pkl создаётся при запуске (не в Git)
+├── .env.example            # шаблон переменных окружения
+├── requirements.txt        # зависимости для обучения и инференса
+├── requirements-api.txt    # + FastAPI, Uvicorn
+├── requirements-test.txt   # + pytest, httpx
+├── requirements-dev.txt    # + Jupyter, MLflow
+├── pytest.ini              # настройки pytest
 ├── .gitignore
 ├── .dockerignore
 ├── LICENSE
@@ -112,6 +115,22 @@ jupyter notebook
 ### MLflow
 
 Эксперименты записываются локально, без отдельного сервера. Метаданные в `mlflow.db`, артефакты в `mlruns/`. Оба пути в `.gitignore`. Ноутбук `04_mlflow.ipynb` выполняет несколько запусков с разными гиперпараметрами леса и сравнивает их через `mlflow.search_runs()`.
+
+### Тесты
+
+Тесты работают без S3, Docker и полного обучения - на синтетических данных, с фальшивым S3-клиентом и маленьким Pipeline. API проверяется через FastAPI `TestClient`.
+
+```bash
+pip install -r requirements-test.txt
+pytest
+```
+
+| Файл | Что проверяет |
+|---|---|
+| `tests/test_data.py` | Чтение из S3 и запасной локальный файл, разбор `s3://` URI, очистку цены, разбиение без пересечения `listing_id` |
+| `tests/test_pipeline.py` | Число и правильность предсказаний, пропуски и незнакомые категории, обучение преобразований только на train |
+| `tests/test_persistence.py` | Сохранение и загрузку Pipeline с совпадением прогнозов |
+| `tests/test_api.py` | `POST /predict` и `/predict-batch`, ответы 422 на некорректный вход, отказ запускаться без модели |
 
 ### Docker
 
