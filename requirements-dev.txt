@@ -1,4 +1,4 @@
--r requirements-api.txt
+-r requirements-test.txt
 notebook
 ipykernel
 mlflow>=3,<4
